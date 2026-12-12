@@ -1,0 +1,35 @@
+Write a complete, production-ready Python script using OpenCV and MediaPipe Hands to implement a real-time "RETROLENS" 4-point perspective warp effect using BOTH hands via webcam. 
+
+The script must be standalone, fully written, and contain no placeholders or truncated code. Please follow these exact technical specifications:
+
+1. INITIALIZATION & SETUP:
+   - Initialize OpenCV webcam capture (cv2.VideoCapture(0)).
+   - Set up MediaPipe Hands with static_image_mode=False, max_num_hands=2, min_detection_confidence=0.7, and min_tracking_confidence=0.7.
+
+2. TWIN-HAND LANDMARK EXTRACTION LOOP:
+   - In each frame loop, flip the image horizontally (cv2.flip(frame, 1)) to maintain natural mirror movement.
+   - Process the RGB frame using MediaPipe Hands.
+   - Track and separate landmarks based on `results.multi_handedness` labels ('Left' and 'Right'):
+     * Top-Left (tl): 'Left' hand INDEX_FINGER_TIP (Landmark 8)
+     * Bottom-Left (bl): 'Left' hand THUMB_TIP (Landmark 4)
+     * Top-Right (tr): 'Right' hand INDEX_FINGER_TIP (Landmark 8)
+     * Bottom-Right (br): 'Right' hand THUMB_TIP (Landmark 4)
+   - Convert all normalized landmark coordinates into absolute integer pixel coordinates based on the live webcam frame dimensions.
+
+3. DYNAMIC LIVE MONO EFFECT CREATION:
+   - Create a dynamic overlay asset directly from the current color frame by converting it into a full Grayscale image (cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)).
+   - Convert the grayscale image back to a 3-channel BGR format (cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)) so it can blend correctly with the color frame.
+
+4. 4-POINT HOMOGRAPHY & BLENDING:
+   - If and only if all 4 corners (tl, bl, tr, br) are actively detected, execute the warping logic.
+   - Define source points (`src_pts`) using the 4 outer bounding corners of the live webcam frame dimensions: [[0, 0], [0, H-1], [W-1, 0], [W-1, H-1]].
+   - Define destination points (`dst_pts`) using the 4 extracted finger coordinates: [tl, bl, tr, br].
+   - Compute the perspective transformation matrix using `cv2.getPerspectiveTransform(src_pts, dst_pts)`.
+   - Apply `cv2.warpPerspective` to warp the live Mono image asset onto the frame size.
+   - Generate a binary mask of the warped quad area using `cv2.fillConvexPoly` on a blank canvas, warp that mask using the same perspective matrix, and use it to execute smooth alpha-blending. This ensures the Mono camera screen sits perfectly inside the bounding box formed by the fingers without leaking edges or leaving black borders.
+
+5. USER INTERFACE & CLEAN EXIT:
+   - Render the final combined frame output using cv2.imshow().
+   - Terminate the script cleanly when the user presses the 'q' key, releasing the webcam and destroying all windows.
+
+Provide the complete code block with clean inline documentation detailing the 3D perspective warp blending matrix.

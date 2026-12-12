@@ -1,0 +1,34 @@
+Write a complete, standalone Python script using OpenCV and MediaPipe Hands that integrates my existing "AI Vision Filter System" with a real-time "Air Drawing / Neon Light Trail" effect, exactly like drawing neon lines in the air. 
+
+The script must be fully written with no truncation, placeholders, or missing functions. Please follow these exact technical specifications:
+
+1. INITIALIZATION & STATE MANAGEMENT:
+   - Initialize OpenCV webcam capture (cv2.VideoCapture(0)).
+   - Set up MediaPipe Hands (max_num_hands=1 or 2, min_detection_confidence=0.7, min_tracking_confidence=0.7).
+   - Maintain a list of camera filters: ["Natural", "Monochrome", "Matcha", "Warm / golden film", "Cool / blue tone"]. Keep track of the active filter index.
+   - Maintain an empty Python list (e.g., drawing_points) to store the history of tracked finger points across frames for the air drawing trail.
+   - Maintain a boolean state variable 'is_pinching' to handle the single-trigger debouncing logic.
+
+2. GESTURE & TRACKING CONTROLS (AI Vision Logic):
+   - In each frame loop, flip the frame horizontally (cv2.flip(frame, 1)) for natural mirroring.
+   - Track the Index Finger Tip (Landmark 8) and Thumb Tip (Landmark 4) of the hand. Convert to absolute pixel coordinates.
+   - AUTOMATIC MONOCHROME: If the Index Finger is raised up high (and other fingers are closed, or based on simple landmark height check), automatically override the current filter and turn the full screen to Black and White.
+   - TOUCH/PINCH FILTER CHANGE: Calculate the Euclidean distance between the Thumb Tip and Index Finger Tip. If they touch/pinch (distance < threshold):
+     * If 'is_pinching' is False, advance to the next camera filter index (Single-Trigger Control).
+     * CLEAR CANVAS BONUS: When a pinch happens, also clear the 'drawing_points' list to instantly erase previous drawings.
+     * Set 'is_pinching' to True.
+   - If the fingers are no longer touching, reset 'is_pinching' to False.
+
+3. AIR DRAWING & NEON GLOW VISUALS:
+   - If the Index Finger is actively tracking, append its (x, y) coordinates to the 'drawing_points' list. If tracking is lost or hand is dropped, handle it safely without crashing.
+   - To render the exact glowing cyan/neon aesthetic from the reference image:
+     * Draw the connected points line history using cv2.line() with a thickness of 14-16 and a softer cyan color. Apply cv2.GaussianBlur() to this layer to create the outer blurry "glow" aura.
+     * On top of that blurred layer, draw the exact same line history with a thickness of 4 using a solid, ultra-bright bright cyan color (RGB: 0, 255, 255).
+     * Seamlessly blend this neon drawing canvas layer back onto the processed frame.
+
+4. FULL CAMERA EFFECT LAYER SEQUENCING:
+   - Step 1: Apply the active color filter matrix (Natural, Monochrome, Matcha, Warm Film, Cool Tone) to the raw background camera frame first.
+   - Step 2: Overlay the live Neon Air Drawing trail lines onto the filtered frame.
+   - Step 3: Draw the final AR HUD text, tracking boxes, landmarks, and Active Filter Status string last, so that they remain perfectly crisp, colored, and readable.
+
+Provide the full executable Python code block with inline documentation.

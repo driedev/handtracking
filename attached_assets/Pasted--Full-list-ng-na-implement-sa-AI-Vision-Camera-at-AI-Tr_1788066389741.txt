@@ -1,0 +1,201 @@
+## Full list ng na-implement sa AI Vision
+
+### Camera at AI Tracking
+- Dedicated camera instance para sa AI Vision
+- Browser-native camera access
+- Real-time MediaPipe Hand Landmarker
+- Live tracking hanggang 30 FPS
+- Detection ng 21 hand landmarks
+- Hand skeleton visualization
+- Color-coded fingers at joints
+- Palm anchor crosshair
+- Hand bounding box
+- Corner brackets sa tracking box
+- Hand labels tulad ng:
+  - WRIST
+  - THUMB
+  - INDEX
+  - MIDDLE
+  - RING
+  - PINKY
+- Live tracking confidence percentage
+- Detected gesture display
+- Cursor X/Y position
+- Pinch distance meter
+- Camera-space tracking readout
+- Live `TRACKING LIVE` indicator
+
+### Supported Gestures
+- `MOVE`
+  - Index finger lamang
+  - Gumagalaw ang virtual cursor
+- `CLICK`
+  - Quick index-finger swipe
+- `SCROLL`
+  - Index at middle finger
+- `PAUSE`
+  - Closed fist
+- `RIGHT_CLICK`
+  - Index at pinky finger
+- `IDLE`
+  - Open palm
+- Gesture confidence monitoring
+- Smooth cursor movement gamit ang cursor smoothing
+- Swipe cooldown para maiwasan ang accidental repeated clicks
+
+### Pinch Controls
+- Thumb at index-finger distance detection
+- Edge-triggered pinch detection
+- Isang filter change bawat pinch lamang
+- Pinch-to-cycle sa camera filters
+- Visible pinch connection line
+- Live pinch percentage label
+- Kapag nag-pinch:
+  - Nagpapalit ng filter
+  - Nililinis ang neon trail
+  - Nililinis ang regular drawing
+
+### Camera Filters
+- Natural
+  - Original camera feed
+- Monochrome
+  - Black-and-white filter
+- Matcha
+  - Green soft tint
+- Warm
+  - Golden film effect
+- Cool
+  - Blue-toned effect
+- Filter selection buttons sa control panel
+- Active filter indicator
+- Neon color na awtomatikong sumasabay sa active filter
+
+### One-Finger Mode
+- Kapag index finger lamang ang nakataas:
+  - Automatic na nagiging Monochrome ang camera
+- Nananatili ang napiling filter pagkatapos ng gesture
+- Hindi awtomatikong nagre-reset ang filter kapag ibinaba ang daliri
+
+### Neon Air Drawing
+- Index finger air drawing
+- Live connected neon trail
+- Soft outer glow
+- Bright inner neon stroke
+- Dynamic neon color:
+  - Natural = cyan
+  - Monochrome = white
+  - Matcha = green
+  - Warm = gold/orange
+  - Cool = blue/cyan
+- Neon trail toggle
+- Clear neon trail control
+- Trail history limit para manatiling responsive
+- Automatic trail fade pagkatapos ng humigit-kumulang 4 seconds
+- Safe handling kapag nawawala ang kamay o nagbabago ang gesture
+
+### Particle Sparkle Effects
+- Spark particles sa paligid ng fingertip
+- Randomized particle direction at size
+- Glow effect sa particles
+- Independent particle fade
+- Particle lifetime limit
+- Automatic cleanup para hindi lumobo ang particle count
+
+### Regular Hand Drawing
+- Separate hand-drawing canvas
+- MOVE gesture bilang drawing input
+- CLICK gesture bilang mas malaking brush point
+- Custom brush color picker
+- Enable/disable hand drawing
+- Clear drawing button
+- Separate drawing layer mula sa neon trail
+
+### Shape Recognition
+- Circle gesture detection
+- Sinusuri ang:
+  - Recent drawing path
+  - Shape closure
+  - Width/height ratio
+  - Circularity
+  - Radial consistency
+- `Circle detected` notification
+- `Capture circle snapshot` shortcut
+- Temporary shape detection status panel
+
+### RETROLENS Two-Hand Mode
+- Optional two-hand tracking mode
+- Detection ng left at right hand
+- Four-point corner extraction:
+  - Left index = top-left
+  - Left thumb = bottom-left
+  - Right index = top-right
+  - Right thumb = bottom-right
+- Live monochrome camera lens sa loob ng four-hand shape
+- Perspective-warped camera image
+- Dashed perspective border
+- Corner tracking visualization
+- `Waiting for both hands` status
+- `4-point perspective active` status
+- Hindi nito naaapektuhan ang ibang camera-based pages
+
+### HUD Themes
+#### Standard HUD
+- Clean tracking readout
+- Confidence indicator
+- Hand bounding box
+- Joint labels
+- Camera-space coordinates
+
+#### Y2K Retro Cam HUD
+- Blinking red `REC` indicator
+- Battery icon
+- Battery percentage display
+- `Y2K//VISION` label
+- Retro tracking colors
+- Scanline-style presentation
+- Retro perspective border styling
+
+### Camera Capture
+- Capture ng current AI Vision frame
+- Kasama sa image ang:
+  - Filtered camera feed
+  - Hand landmarks
+  - AR HUD
+  - Neon trail
+  - Particle effects
+  - Regular hand drawing
+  - RETROLENS warp kung enabled
+- Picture preview
+- Download as PNG
+- Circle shortcut capture
+- Automatic timestamped filename
+
+### Controls at UI
+- Start Vision Tracking button
+- Stop Tracking button
+- Try Again kapag may camera error
+- Camera loading state
+- Camera error state
+- Tracking status pill:
+  - Standby
+  - Starting
+  - Tracking
+  - Error
+- Creative Tools panel
+- Camera Filters panel
+- Viewfinder HUD selector
+- Camera Capture panel
+- Pipeline status panel
+- Responsive desktop layout
+- Responsive mobile layout
+- Dedicated AI Vision mobile camera workspace
+
+### Privacy at Reliability
+- Processing ay nasa browser
+- Walang default text password
+- Camera access lamang kapag sinimulan ang tracking
+- Camera stream ay sine-stop kapag huminto ang tracking
+- Independent canvas layers para sa tracking, neon, at regular drawing
+- Camera errors ay ipinapakita nang malinaw
+- Hindi nagre-restart ang camera kapag nagpalit lang ng RETROLENS setting
+- TypeScript check at production build ay parehong pumapasa.

@@ -1,0 +1,326 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --font-sans: var(--app-font-sans);
+  --font-mono: var(--app-font-mono);
+}
+
+:root {
+  --background: 222 47% 5%;
+  --foreground: 210 20% 95%;
+  --border: 220 20% 14%;
+  --primary: 168 80% 42%;
+  --primary-foreground: 222 47% 5%;
+  --muted: 220 20% 12%;
+  --muted-foreground: 215 16% 50%;
+  --card: 222 30% 8%;
+  --card-foreground: 210 20% 92%;
+  --app-font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --app-font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+@layer base {
+  * { @apply border-border box-border; }
+  body { @apply font-sans antialiased bg-background text-foreground m-0 p-0; }
+}
+
+/* ── Animated mesh background ─────────────────────── */
+.mesh-bg {
+  position: relative;
+  overflow: hidden;
+}
+.mesh-bg::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 30%, rgba(34,211,165,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 60% at 80% 70%, rgba(59,130,246,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(168,85,247,0.04) 0%, transparent 70%);
+  animation: meshFloat 12s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes meshFloat {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(2%, 3%) rotate(2deg); }
+}
+
+/* ── Splash grid background ───────────────────────── */
+.splash-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(34,211,165,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34,211,165,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ── Floating orbs ────────────────────────────────── */
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(12px, -18px) scale(1.05); }
+  66%  { transform: translate(-8px, 10px) scale(0.97); }
+}
+@keyframes orbFloat2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  40%  { transform: translate(-14px, 12px) scale(1.04); }
+  70%  { transform: translate(10px, -8px) scale(0.96); }
+}
+.orb1 {
+  position: absolute;
+  width: 320px; height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(34,211,165,0.13) 0%, transparent 70%);
+  top: -80px; left: -60px;
+  animation: orbFloat 9s ease-in-out infinite;
+  pointer-events: none;
+}
+.orb2 {
+  position: absolute;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%);
+  bottom: -60px; right: -40px;
+  animation: orbFloat2 11s ease-in-out infinite;
+  pointer-events: none;
+}
+.orb3 {
+  position: absolute;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251,191,36,0.07) 0%, transparent 70%);
+  top: 50%; right: 15%;
+  animation: orbFloat 14s ease-in-out infinite reverse;
+  pointer-events: none;
+}
+
+/* ── Hero icon ring pulse ─────────────────────────── */
+@keyframes ringPulse {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.08; transform: scale(1.18); }
+}
+.hero-ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 1px solid rgba(34,211,165,0.35);
+  animation: ringPulse 2.8s ease-in-out infinite;
+}
+.hero-ring-2 {
+  position: absolute;
+  inset: -22px;
+  border-radius: 50%;
+  border: 1px solid rgba(34,211,165,0.16);
+  animation: ringPulse 2.8s ease-in-out infinite 0.5s;
+}
+
+/* ── Glow ring button ─────────────────────────────── */
+.btn-glow {
+  position: relative;
+  background: linear-gradient(135deg, #22d3a5 0%, #3b82f6 100%);
+  color: #0a0f1e;
+  font-weight: 700;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 0 0 0 rgba(34,211,165,0);
+}
+.btn-glow:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 32px rgba(34,211,165,0.35), 0 2px 8px rgba(0,0,0,0.4);
+}
+.btn-glow:active {
+  transform: translateY(0) scale(0.98);
+}
+.btn-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* ── Gesture card ─────────────────────────────────── */
+.gesture-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  cursor: default;
+}
+.gesture-card:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.16);
+  transform: translateY(-2px);
+}
+
+/* ── Splash feature pill ──────────────────────────── */
+.feature-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.09);
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.feature-pill .dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── Panel card ───────────────────────────────────── */
+.panel {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* ── Pulse dot ────────────────────────────────────── */
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.8); }
+}
+.pulse-dot { animation: pulseDot 1.4s ease-in-out infinite; }
+
+/* ── Scan line (active state decoration) ─────────── */
+@keyframes scanline {
+  0%   { top: -4px; }
+  100% { top: 100%; }
+}
+.scanline {
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(34,211,165,0.5), transparent);
+  animation: scanline 3s linear infinite;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ── Responsive application shell ─────────────────── */
+.app-main {
+  min-height: 0;
+}
+
+.camera-workspace,
+.gesture-workspace {
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .app-main {
+    order: 1;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .app-sidebar {
+    order: 2;
+    width: 100% !important;
+    height: 62px;
+    min-height: 62px;
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 6px 8px;
+    gap: 2px;
+    border-right: none !important;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .app-sidebar > div:first-child {
+    display: none;
+  }
+
+  .app-sidebar-divider {
+    display: none;
+  }
+
+  .app-sidebar > button {
+    width: 62px;
+    height: 50px;
+    padding: 7px 4px;
+  }
+
+  .app-sidebar > button > div:last-child {
+    display: none;
+  }
+
+  .app-nav-active {
+    left: 50% !important;
+    top: auto !important;
+    bottom: 0;
+    width: 24px !important;
+    height: 2px !important;
+    transform: translateX(-50%) !important;
+    border-radius: 2px !important;
+  }
+
+  .camera-workspace {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: minmax(220px, 46vh) minmax(220px, 1fr);
+    overflow-y: auto;
+  }
+
+  .gesture-workspace {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: minmax(250px, 43vh) minmax(210px, 32vh) minmax(300px, 1fr) !important;
+    overflow-y: auto;
+  }
+
+  .auth-layout {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: minmax(280px, 45vh) auto;
+    overflow-y: auto;
+  }
+
+  .auth-layout > :last-child {
+    padding: 28px 20px 42px;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-sidebar > button {
+    width: 56px;
+  }
+
+  .camera-workspace,
+  .gesture-workspace {
+    padding: 8px !important;
+    gap: 8px;
+  }
+
+  .camera-workspace {
+    grid-template-rows: minmax(190px, 40vh) minmax(230px, 1fr);
+  }
+
+  .gesture-workspace {
+    grid-template-rows: minmax(220px, 38vh) minmax(190px, 30vh) minmax(300px, 1fr) !important;
+  }
+}
