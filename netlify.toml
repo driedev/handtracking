@@ -1,0 +1,9 @@
+[build]
+  base    = "artifacts/gesture-web"
+  command = "npm install -g pnpm && pnpm install && pnpm run build:netlify"
+  publish = "dist-netlify"
+
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
