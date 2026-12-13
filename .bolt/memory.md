@@ -13,20 +13,23 @@
 
 ## Visual design & UX direction
 
-- Tailwind CSS 4 frontend; four-screen layout (gesture control, AI vision, QR, gesture-based lock screen). No styling details inspected yet.
+- Tailwind CSS 4 frontend; four-screen layout (gesture control, AI Vision, QR, gesture-based lock screen).
+- Animated rotating gradient background (large ~3x-screen element) behind all pages — intended look, user-facing; kept but moved to its own compositing layer to avoid competing with camera-feed GPU work. Avoid duplicating this animation cost when adding screens.
+- Gesture-control page shows live camera, a virtual screen, and a stats panel with four info lines updated from hand tracking.
 
 ## Decisions, constraints & rationale
 
-- **Resolved blocker (import)**: Original import lacked `artifacts/`, `lib/`, `scripts/`; recovered from `Gesture-Control-System.zip` in the project. Project builds and starts.
-- **Resolved blocker (Replit preview hang)**: Vite startup file (written for Replit) crashed without Replit-supplied port/base path. Fixed via defaults so the app serves at root; original Replit values still take precedence when present. Same fix applied to a secondary mockup preview tool. No source/UI changes.
-- **Resolved blocker (Bolt preview "No preview available")**: Root package.json had no dev/start command, so Bolt's preview launcher had nothing to run; repeated background installs (using a flag incompatible with the newer pnpm and the workspace's shared-version specs) had wiped installed node_modules. Fix: restored dependencies, added root dev/start command that launches the web app, resolved the install warning by registering the required build-tool approval once. Dev server now binds 0.0.0.0 on port 3000 (the port Bolt's preview watches) and serves the React app at root.
-- User constraint: inspect before modifying; no redesigns/rewrites; diagnose and report the exact cause before significant changes — honored in all fixes so far.
-- Pre-built backend bundle had a hardcoded Replit-machine path that crashed locally; rebuilding locally fixed it.
+- **Resolved blockers (import/preview)**: Import initially lacked `artifacts/`, `lib/`, `scripts/` — recovered from project zip. Vite startup file written for Replit crashed locally; fixed with defaults so app serves at root (Replit env values still take precedence). Root package.json lacked dev/start commands for Bolt's preview — added them; dev server binds 0.0.0.0 on port 3000 and serves the React app at root. Pre-built backend bundle had a hardcoded Replit-machine path; local rebuild fixed it.
+- **Performance fix (user request: reduce lag)**: Gesture-control page re-rendered up to 60×/s (four stats lines updating per camera frame). Applied a 10 Hz update throttle, matching the existing throttle pattern on the AI Vision page. Also isolated the animated background to its own layer. No design or functionality changes; changes verified against full app integrity.
+- Performance pattern to prefer: throttle high-frequency camera/hand-tracking state updates to ~10 Hz (already used on both AI Vision and Gesture Control pages).
+- User constraint: inspect before modifying; no redesigns/rewrites; diagnose and report exact cause before significant changes — honored in all fixes so far.
 - Stack tooling: Drizzle ORM, Zod validation, Orval-generated OpenAPI clients, esbuild bundling, TypeScript 5.9.
 - Note: assistant cannot programmatically open the Bolt Preview panel; it launches the app when it detects the dev command/port setup — user must reload/reopen the panel.
+- Known fragility: preview reloads can wipe installed dependencies; be ready to restore node_modules if the app errors after reload.
 
 ## Open questions & assumptions
 
 - Required env vars (from code, not set): backend port and PostgreSQL connection string.
 - Natural next steps: point DB at Supabase; connect web app to backend. Awaiting user direction.
-- Awaiting confirmation that the preview now renders after the root dev-command fix; if not, need the panel's exact error message.
+- Awaiting user confirmation that lag is reduced after the throttle + background-layer fix.
+- If previews keep wiping dependencies, may need a more durable fix than repeated restores.

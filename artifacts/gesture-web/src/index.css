@@ -52,6 +52,10 @@
   animation: meshFloat 12s ease-in-out infinite alternate;
   pointer-events: none;
   z-index: 0;
+  /* Own compositor layer: stops the animating mesh from being repainted
+     together with the camera canvas every frame. */
+  will-change: transform;
+  contain: strict;
 }
 @keyframes meshFloat {
   0%   { transform: translate(0, 0) rotate(0deg); }

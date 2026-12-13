@@ -44,6 +44,11 @@ export default function GestureControlPage() {
 
   const tr = t(lang);
 
+  // Telemetry from the canvas can arrive every frame; throttle React updates
+  // to 100ms (matching AIVisionPage) so the page doesn't re-render at 60fps.
+  const telemetryGestureRef = useRef<GestureName>("IDLE");
+  const telemetryAtRef      = useRef(0);
+
   useEffect(() => {
     if (!active) return;
     const interval = setInterval(() => {
@@ -69,10 +74,15 @@ export default function GestureControlPage() {
       frameRef.current += 1;
       if (frameRef.current % 10 === 0) setFrameCount(frameRef.current);
 
-      setGesture(g);
-      setCursorNorm(cursor);
-      setPinchDist(pd);
-      setConfidence(conf);
+      const now = performance.now();
+      if (g !== telemetryGestureRef.current || now - telemetryAtRef.current >= 100) {
+        telemetryGestureRef.current = g;
+        telemetryAtRef.current = now;
+        setGesture(g);
+        setCursorNorm(cursor);
+        setPinchDist(pd);
+        setConfidence(conf);
+      }
 
       if (g !== prevGesture.current) {
         prevGesture.current = g;
