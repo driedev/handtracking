@@ -46,6 +46,13 @@ export default function AuthGate({ password, onAuthenticated, onSetPassword }: P
   const prevRef     = useRef<GestureName>("IDLE");
   const progressRef = useRef<GestureName[]>([]);
   const failTimer   = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const stageRef    = useRef<Stage>(stage);
+  const setupRef    = useRef(isSetup);
+  const passwordRef = useRef(password);
+
+  stageRef.current = stage;
+  setupRef.current = isSetup;
+  passwordRef.current = password;
 
   useEffect(() => {
     if (stage !== "success") return;
@@ -58,7 +65,7 @@ export default function AuthGate({ password, onAuthenticated, onSetPassword }: P
     prevRef.current = g;
     setGesture(g);
 
-    if (!LOCK_GESTURES.includes(g) || stage !== "ready") return;
+    if (!LOCK_GESTURES.includes(g) || stageRef.current !== "ready") return;
 
     const updated = [...progressRef.current, g];
     progressRef.current = updated;
@@ -68,12 +75,12 @@ export default function AuthGate({ password, onAuthenticated, onSetPassword }: P
 
     progressRef.current = [];
 
-    if (isSetup) {
+    if (setupRef.current) {
       onSetPassword(updated);
       setSuccessMsg("Password set. Entering app…");
       setStage("success");
     } else {
-      const correct = updated.every((v, i) => v === password[i]);
+      const correct = updated.every((v, i) => v === passwordRef.current[i]);
       if (correct) {
         setSuccessMsg("Authenticated.");
         setStage("success");
@@ -84,14 +91,20 @@ export default function AuthGate({ password, onAuthenticated, onSetPassword }: P
         failTimer.current = setTimeout(() => setFailed(false), 1400);
       }
     }
-  }, [stage, isSetup, password, onSetPassword]);
+  }, [onSetPassword]);
 
   const handleReady = useCallback(() => setStage("ready"), []);
   const handleError = useCallback((msg: string) => {
     setErrorMsg(msg); setStage("error"); setActive(false);
   }, []);
 
-  const startCamera = () => { setStage("loading"); setActive(true); };
+  const startCamera = () => {
+    prevRef.current = "IDLE";
+    progressRef.current = [];
+    setProgress([]);
+    setStage("loading");
+    setActive(true);
+  };
   const retry       = () => { setErrorMsg(""); setStage("intro"); setActive(false); progressRef.current = []; setProgress([]); setFailed(false); };
   const resetPassword = () => {
     const confirmed = window.confirm(
@@ -203,7 +216,7 @@ export default function AuthGate({ password, onAuthenticated, onSetPassword }: P
           <div className="relative flex flex-col"
             style={{ borderRight: "1px solid rgba(255,255,255,0.05)" }}>
             <div className="flex-1 relative overflow-hidden">
-              <GestureCanvas onGestureChange={handleGestureChange} onReady={handleReady} onError={handleError} active={active} />
+              <GestureCanvas onGestureChange={handleGestureChange} onReady={handleReady} onError={handleError} active={active} quality="low" />
 
               {/* Loading overlay */}
               {stage === "loading" && (
