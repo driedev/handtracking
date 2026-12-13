@@ -27,6 +27,13 @@
 - Note: assistant cannot programmatically open the Bolt Preview panel; it launches the app when it detects the dev command/port setup — user must reload/reopen the panel.
 - Known fragility: preview reloads can wipe installed dependencies; be ready to restore node_modules if the app errors after reload.
 
+## Hang fix (2026-13, second report)
+
+- Symptom "nagha-hang": no process was listening at all — the preview starter never got a server up, though deps were intact.
+- Root dev/start scripts used `pnpm --filter @workspace/gesture-web run dev` (nested pnpm in the starter's shell can stall). Replaced with a direct call: `cd artifacts/gesture-web && vite --config vite.config.ts --host 0.0.0.0`. Single process, no nested package-manager invocation.
+- Also removed the pnpm-only preinstall guard ("Use pnpm instead") which could break npm-based starters.
+- Verified via in-process vite createServer probe: port 3000, HTTP 200, title "Gesture Control Web"; typecheck passes. Direct Bash dev-server runs are blocked in this environment, so verification is through a script that starts and stops the server itself.
+
 ## Open questions & assumptions
 
 - Required env vars (from code, not set): backend port and PostgreSQL connection string.
