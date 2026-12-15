@@ -38,6 +38,7 @@ import {
 } from "@/lib/retroLens";
 
 const CURSOR_MOVE_THRESHOLD = 0.004; // min normalised delta to fire onGestureChange
+const CAMERA_LOADING_MS = 10_000;
 
 const FINGER_COLOURS = [
   "#f43f5e", // thumb
@@ -181,6 +182,7 @@ export default function GestureCanvas({
   const videoRef      = useRef<HTMLVideoElement>(null);
   const canvasRef     = useRef<HTMLCanvasElement>(null);
   const rafRef        = useRef<number>(0);
+  const readyTimerRef = useRef<number | undefined>(undefined);
   const landmarkerRef = useRef<HandLandmarker | null>(null);
   const smootherRef   = useRef(new CursorSmoother());
   const swipeRef      = useRef(new SwipeDetector());
@@ -684,8 +686,11 @@ export default function GestureCanvas({
         video.srcObject = stream;
         video.onloadedmetadata = () => {
           video.play().then(() => {
-            onReady();
-            rafRef.current = requestAnimationFrame(draw);
+            readyTimerRef.current = window.setTimeout(() => {
+              if (cancelled) return;
+              onReady();
+              rafRef.current = requestAnimationFrame(draw);
+            }, CAMERA_LOADING_MS);
           });
         };
       } catch (err: unknown) {
@@ -707,6 +712,7 @@ export default function GestureCanvas({
 
     return () => {
       cancelled = true;
+      window.clearTimeout(readyTimerRef.current);
       cancelAnimationFrame(rafRef.current);
       streamRef.current?.getTracks().forEach(t => t.stop());
       landmarkerRef.current?.close();
